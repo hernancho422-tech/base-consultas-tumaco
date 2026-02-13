@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador por Cédula</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background-color: #2a5298;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1e3c72;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f2f2f2;
+            border-radius: 8px;
+            min-height: 40px;
+            font-size: 14px;
+        }
+        .label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Consulta de Participantes</h2>
+    <input type="text" id="cedula" placeholder="Ingrese número de documento">
+    <button onclick="buscarPersona()">Buscar</button>
+    <div class="resultado" id="resultado">Cargando base de datos...</div>
+</div>
+
+<script>
+let personas = [];
+
+// Cargar datos desde archivo externo JSON
+fetch('data.json')
+    .then(response => response.json())
+    .then(data => {
+        personas = data;
+        document.getElementById("resultado").innerHTML = "Base de datos cargada. Puede realizar consultas.";
+    })
+    .catch(error => {
+        document.getElementById("resultado").innerHTML = "Error cargando la base de datos.";
+    });
+
+function buscarPersona() {
+    const cedulaInput = document.getElementById("cedula").value.trim();
+    const resultadoDiv = document.getElementById("resultado");
+
+    if (!cedulaInput) {
+        resultadoDiv.innerHTML = "Ingrese un número de documento.";
+        return;
+    }
+
+    const persona = personas.find(p => p.NRO_DOCUMENTO === cedulaInput);
+
+    if (persona) {
+        resultadoDiv.innerHTML = `
+            <div><span class="label">Nombre:</span> ${persona.NOMBRE1 || ''} ${persona.NOMBRE2 || ''} ${persona.APELLIDO1 || ''} ${persona.APELLIDO2 || ''}</div>
+            <div><span class="label">Documento:</span> ${persona.NRO_DOCUMENTO}</div>
+            <div><span class="label">Sexo:</span> ${persona.SEXO || ''}</div>
+            <div><span class="label">Fecha Nacimiento:</span> ${persona.FECHA_NACIMIENTO || ''}</div>
+            <div><span class="label">Municipio:</span> ${persona.NOM_MPIO || ''}</div>
+            <div><span class="label">Dirección:</span> ${persona.DIRECCION || ''}</div>
+            <div><span class="label">Celular:</span> ${persona.TELEFONOCELULAR || ''}</div>
+            <div><span class="label">Estado:</span> ${persona['FOCALIZADO HC2024'] || ''}</div>
+        `;
+    } else {
+        resultadoDiv.innerHTML = "No se encontró ninguna persona con ese documento.";
+    }
+}
+</script>
+
+</body>
+</html>
